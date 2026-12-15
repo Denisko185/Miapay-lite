@@ -23,6 +23,10 @@ public class User {
 	@Column(nullable = false, unique = true)
 	private String email;
 
+	// E.164, for example +22507000000. This is how the operator identifies the account.
+	@Column(name = "phone_number", nullable = false, unique = true, length = 20)
+	private String phoneNumber;
+
 	@Column(name = "password_hash", nullable = false)
 	private String passwordHash;
 
@@ -37,8 +41,9 @@ public class User {
 		// required by JPA
 	}
 
-	public User(String email, String passwordHash, Role role) {
+	public User(String email, String phoneNumber, String passwordHash, Role role) {
 		this.email = email;
+		this.phoneNumber = phoneNumber;
 		this.passwordHash = passwordHash;
 		this.role = role;
 	}
@@ -49,6 +54,10 @@ public class User {
 
 	public String getEmail() {
 		return email;
+	}
+
+	public String getPhoneNumber() {
+		return phoneNumber;
 	}
 
 	public String getPasswordHash() {

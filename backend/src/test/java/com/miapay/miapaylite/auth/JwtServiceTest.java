@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 
 @Import(TestcontainersConfiguration.class)
@@ -56,7 +57,7 @@ class JwtServiceTest {
 
 	private User registeredUser(Role role) {
 		String email = "jwt-" + UUID.randomUUID() + "@example.com";
-		authService.register(new RegisterRequest(email, "password123", role));
+		authService.register(new RegisterRequest(email, TestData.uniquePhone(), "password123", role));
 		return users.findByEmail(email).orElseThrow();
 	}
 

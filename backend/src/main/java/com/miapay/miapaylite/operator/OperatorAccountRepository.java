@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OperatorAccountRepository extends JpaRepository<OperatorAccount, UUID> {
 
-	Optional<OperatorAccount> findByUserId(UUID userId);
+	Optional<OperatorAccount> findByPhoneNumber(String phoneNumber);
 
 }

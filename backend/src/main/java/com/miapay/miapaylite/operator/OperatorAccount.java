@@ -18,9 +18,10 @@ public class OperatorAccount {
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
-	// Only the id of the owner: the operator module does not depend on the auth module.
-	@Column(name = "user_id", nullable = false, unique = true)
-	private UUID userId;
+	// The account is identified by the phone number (E.164), like at a real operator:
+	// the operator module knows nothing about our users and does not depend on the auth module.
+	@Column(name = "phone_number", nullable = false, unique = true, length = 20)
+	private String phoneNumber;
 
 	// Integer FCFA, never a floating-point number.
 	@Column(nullable = false)
@@ -33,8 +34,8 @@ public class OperatorAccount {
 		// required by JPA
 	}
 
-	public OperatorAccount(UUID userId, long balance) {
-		this.userId = userId;
+	public OperatorAccount(String phoneNumber, long balance) {
+		this.phoneNumber = phoneNumber;
 		this.balance = balance;
 	}
 
@@ -42,8 +43,8 @@ public class OperatorAccount {
 		return id;
 	}
 
-	public UUID getUserId() {
-		return userId;
+	public String getPhoneNumber() {
+		return phoneNumber;
 	}
 
 	public long getBalance() {

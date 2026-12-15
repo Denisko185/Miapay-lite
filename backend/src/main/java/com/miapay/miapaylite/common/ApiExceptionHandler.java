@@ -8,6 +8,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.miapay.miapaylite.auth.EmailAlreadyUsedException;
 import com.miapay.miapaylite.auth.InvalidCredentialsException;
+import com.miapay.miapaylite.auth.PhoneNumberAlreadyUsedException;
 
 // Extending ResponseEntityExceptionHandler turns validation errors (400) into RFC 9457 ProblemDetail bodies.
 @RestControllerAdvice
@@ -16,6 +17,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(EmailAlreadyUsedException.class)
 	ProblemDetail handleEmailAlreadyUsed(EmailAlreadyUsedException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Email already used");
+	}
+
+	@ExceptionHandler(PhoneNumberAlreadyUsedException.class)
+	ProblemDetail handlePhoneNumberAlreadyUsed(PhoneNumberAlreadyUsedException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Phone number already used");
 	}
 
 	@ExceptionHandler(InvalidCredentialsException.class)

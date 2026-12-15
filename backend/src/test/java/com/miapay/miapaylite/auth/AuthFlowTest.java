@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.jayway.jsonpath.JsonPath;
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 
 // End-to-end: only real HTTP calls, no token forged by the test. It proves that the token
@@ -40,7 +41,8 @@ class AuthFlowTest {
 		// 1. Register: 201 and the response never contains the password.
 		mockMvc.perform(post("/auth/register")
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"role\":\"" + role + "\"}"))
+				.content("{\"email\":\"" + email + "\",\"phoneNumber\":\"" + TestData.uniquePhone()
+						+ "\",\"password\":\"" + PASSWORD + "\",\"role\":\"" + role + "\"}"))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.email").value(email))
 				.andExpect(jsonPath("$.role").value(role.name()))

@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 
 @Import(TestcontainersConfiguration.class)
@@ -58,7 +59,7 @@ class SecurityConfigTest {
 	@Test
 	void loginIsPublicReturnsATokenAndCreatesNoSession() throws Exception {
 		String email = uniqueEmail();
-		authService.register(new RegisterRequest(email, "password123", Role.BUYER));
+		authService.register(new RegisterRequest(email, TestData.uniquePhone(), "password123", Role.BUYER));
 
 		mockMvc.perform(post("/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -72,7 +73,7 @@ class SecurityConfigTest {
 	@Test
 	void wrongPasswordOnLoginIsUnauthorized() throws Exception {
 		String email = uniqueEmail();
-		authService.register(new RegisterRequest(email, "password123", Role.BUYER));
+		authService.register(new RegisterRequest(email, TestData.uniquePhone(), "password123", Role.BUYER));
 
 		mockMvc.perform(post("/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -144,7 +145,7 @@ class SecurityConfigTest {
 
 	private User registeredUser(Role role) {
 		String email = uniqueEmail();
-		authService.register(new RegisterRequest(email, "password123", role));
+		authService.register(new RegisterRequest(email, TestData.uniquePhone(), "password123", role));
 		return users.findByEmail(email).orElseThrow();
 	}
 
@@ -152,9 +153,10 @@ class SecurityConfigTest {
 		return "sec-" + UUID.randomUUID() + "@example.com";
 	}
 
-	// Builds a JSON body; a null role means a login request (no role field).
+	// Builds a JSON body; a null role means a login request (no role and no phone number field).
 	private static String json(String email, String role) {
-		String roleField = (role == null) ? "" : ",\"role\":\"" + role + "\"";
+		String roleField = (role == null) ? ""
+				: ",\"phoneNumber\":\"" + TestData.uniquePhone() + "\",\"role\":\"" + role + "\"";
 		return "{\"email\":\"" + email + "\",\"password\":\"password123\"" + roleField + "}";
 	}
 

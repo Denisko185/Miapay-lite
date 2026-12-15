@@ -20,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 import com.miapay.miapaylite.operator.OperatorAccount;
 import com.miapay.miapaylite.operator.OperatorAccountRepository;
@@ -44,17 +45,20 @@ class AuthServiceTest {
 
 	@Test
 	void buyerStartsWithFundedOperatorAccount() {
-		RegisterResponse response = authService.register(request(uniqueEmail(), Role.BUYER));
+		String phone = TestData.uniquePhone();
+		authService.register(request(uniqueEmail(), phone, Role.BUYER));
 
-		OperatorAccount account = accounts.findByUserId(response.id()).orElseThrow();
+		// The operator account is found by the phone number: the operator knows nothing about users.
+		OperatorAccount account = accounts.findByPhoneNumber(phone).orElseThrow();
 		assertThat(account.getBalance()).isEqualTo(100_000L);
 	}
 
 	@Test
 	void merchantStartsWithEmptyOperatorAccount() {
-		RegisterResponse response = authService.register(request(uniqueEmail(), Role.MERCHANT));
+		String phone = TestData.uniquePhone();
+		authService.register(request(uniqueEmail(), phone, Role.MERCHANT));
 
-		OperatorAccount account = accounts.findByUserId(response.id()).orElseThrow();
+		OperatorAccount account = accounts.findByPhoneNumber(phone).orElseThrow();
 		assertThat(account.getBalance()).isZero();
 	}
 
@@ -74,6 +78,18 @@ class AuthServiceTest {
 
 		assertThatThrownBy(() -> authService.register(request("BOB-" + unique + "@Example.com", Role.MERCHANT)))
 				.isInstanceOf(EmailAlreadyUsedException.class);
+	}
+
+	@Test
+	void duplicatePhoneNumberIsRefusedAndCreatesNothing() {
+		String phone = TestData.uniquePhone();
+		authService.register(request(uniqueEmail(), phone, Role.BUYER));
+		String otherEmail = uniqueEmail();
+
+		assertThatThrownBy(() -> authService.register(request(otherEmail, phone, Role.MERCHANT)))
+				.isInstanceOf(PhoneNumberAlreadyUsedException.class);
+
+		assertThat(users.existsByEmail(otherEmail)).isFalse();
 	}
 
 	@Test
@@ -176,11 +192,15 @@ class AuthServiceTest {
 
 		// The winner's user and operator account were created together in one transaction.
 		User user = users.findByEmail(email).orElseThrow();
-		assertThat(accounts.findByUserId(user.getId())).isPresent();
+		assertThat(accounts.findByPhoneNumber(user.getPhoneNumber())).isPresent();
 	}
 
 	private static RegisterRequest request(String email, Role role) {
-		return new RegisterRequest(email, PASSWORD, role);
+		return request(email, TestData.uniquePhone(), role);
+	}
+
+	private static RegisterRequest request(String email, String phoneNumber, Role role) {
+		return new RegisterRequest(email, phoneNumber, PASSWORD, role);
 	}
 
 	private static String uniqueEmail() {

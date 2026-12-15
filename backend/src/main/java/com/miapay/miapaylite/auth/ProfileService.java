@@ -22,8 +22,8 @@ public class ProfileService {
 	public MeResponse profileOf(UUID userId) {
 		User user = users.findById(userId)
 				.orElseThrow(() -> new IllegalStateException("Authenticated user not found: " + userId));
-		long balance = operatorAccounts.balanceOf(userId);
-		return new MeResponse(user.getId(), user.getEmail(), user.getRole(), balance);
+		long balance = operatorAccounts.balanceOf(user.getPhoneNumber());
+		return new MeResponse(user.getId(), user.getEmail(), user.getPhoneNumber(), user.getRole(), balance);
 	}
 
 }

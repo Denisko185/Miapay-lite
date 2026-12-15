@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 
 @Import(TestcontainersConfiguration.class)
@@ -32,13 +33,20 @@ class RegisterApiTest {
 
 	static Stream<Arguments> invalidBodies() {
 		String ok = "user@example.com";
+		String phone = "+22507000000";
 		return Stream.of(
-				Arguments.of("malformed email", body("not-an-email", "password123", "\"BUYER\"")),
-				Arguments.of("blank email", body("", "password123", "\"BUYER\"")),
-				Arguments.of("password too short", body(ok, "short12", "\"BUYER\"")),
-				Arguments.of("password longer than 72 characters", body(ok, "a".repeat(73), "\"BUYER\"")),
-				Arguments.of("missing role", body(ok, "password123", "null")),
-				Arguments.of("unknown role", body(ok, "password123", "\"ADMIN\"")),
+				Arguments.of("malformed email", body("not-an-email", phone, "password123", "\"BUYER\"")),
+				Arguments.of("blank email", body("", phone, "password123", "\"BUYER\"")),
+				Arguments.of("phone without the plus sign", body(ok, "22507000000", "password123", "\"BUYER\"")),
+				Arguments.of("phone with spaces", body(ok, "+225 07 00 00 00", "password123", "\"BUYER\"")),
+				Arguments.of("phone with letters", body(ok, "+2250700abcd", "password123", "\"BUYER\"")),
+				Arguments.of("phone too short", body(ok, "+2250700", "password123", "\"BUYER\"")),
+				Arguments.of("phone starting with 0 after the plus", body(ok, "+02250700000", "password123", "\"BUYER\"")),
+				Arguments.of("blank phone", body(ok, "", "password123", "\"BUYER\"")),
+				Arguments.of("password too short", body(ok, phone, "short12", "\"BUYER\"")),
+				Arguments.of("password longer than 72 characters", body(ok, phone, "a".repeat(73), "\"BUYER\"")),
+				Arguments.of("missing role", body(ok, phone, "password123", "null")),
+				Arguments.of("unknown role", body(ok, phone, "password123", "\"ADMIN\"")),
 				Arguments.of("malformed JSON", "{\"email\": "));
 	}
 
@@ -54,9 +62,22 @@ class RegisterApiTest {
 	@Test
 	void duplicateEmailIsRefusedWithAConflictEvenWithADifferentCase() throws Exception {
 		String unique = UUID.randomUUID().toString();
-		register(body("dave-" + unique + "@example.com", "password123", "\"BUYER\"")).andExpect(status().isCreated());
+		register(body("dave-" + unique + "@example.com", TestData.uniquePhone(), "password123", "\"BUYER\""))
+				.andExpect(status().isCreated());
 
-		register(body("DAVE-" + unique + "@Example.com", "password123", "\"MERCHANT\""))
+		register(body("DAVE-" + unique + "@Example.com", TestData.uniquePhone(), "password123", "\"MERCHANT\""))
+				.andExpect(status().isConflict())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+				.andExpect(jsonPath("$.status").value(409));
+	}
+
+	@Test
+	void duplicatePhoneNumberIsRefusedWithAConflict() throws Exception {
+		String phone = TestData.uniquePhone();
+		register(body("erin-" + UUID.randomUUID() + "@example.com", phone, "password123", "\"BUYER\""))
+				.andExpect(status().isCreated());
+
+		register(body("frank-" + UUID.randomUUID() + "@example.com", phone, "password123", "\"MERCHANT\""))
 				.andExpect(status().isConflict())
 				.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
 				.andExpect(jsonPath("$.status").value(409));
@@ -67,8 +88,9 @@ class RegisterApiTest {
 	}
 
 	// role is passed as raw JSON ("\"BUYER\"" or "null") so that invalid values can be sent too.
-	private static String body(String email, String password, String roleJson) {
-		return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\",\"role\":" + roleJson + "}";
+	private static String body(String email, String phone, String password, String roleJson) {
+		return "{\"email\":\"" + email + "\",\"phoneNumber\":\"" + phone + "\",\"password\":\"" + password
+				+ "\",\"role\":" + roleJson + "}";
 	}
 
 }

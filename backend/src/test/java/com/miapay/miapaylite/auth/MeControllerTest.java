@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.miapay.miapaylite.TestData;
 import com.miapay.miapaylite.TestcontainersConfiguration;
 
 @Import(TestcontainersConfiguration.class)
@@ -46,6 +47,7 @@ class MeControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(buyer.getId().toString()))
 				.andExpect(jsonPath("$.email").value(buyer.getEmail()))
+				.andExpect(jsonPath("$.phoneNumber").value(buyer.getPhoneNumber()))
 				.andExpect(jsonPath("$.role").value("BUYER"))
 				.andExpect(jsonPath("$.balance").value(100_000));
 	}
@@ -89,7 +91,7 @@ class MeControllerTest {
 
 	private User registeredUser(Role role) {
 		String email = "me-" + UUID.randomUUID() + "@example.com";
-		authService.register(new RegisterRequest(email, "password123", role));
+		authService.register(new RegisterRequest(email, TestData.uniquePhone(), "password123", role));
 		return users.findByEmail(email).orElseThrow();
 	}
 
